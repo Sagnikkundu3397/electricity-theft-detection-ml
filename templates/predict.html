@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,245 +11,302 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
   <style>
     :root {
-      --primary: #f7971e;
-      --secondary: #ffd200;
-      --success: #00f2fe;
-      --danger: #ff5858;
-      --bg-dark: #0f0c29;
-      --glass-bg: rgba(255, 255, 255, 0.04);
-      --glass-border: rgba(255, 255, 255, 0.1);
+      --primary:      #f7971e;
+      --secondary:    #ffd200;
+      --success:      #00f2fe;
+      --danger:       #ff5858;
+      --bg-dark:      #0f0c29;
+      --glass-bg:     rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.1);
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin:0; padding:0; box-sizing:border-box; }
     body {
-      font-family: 'Outfit', sans-serif;
-      background: linear-gradient(135deg, #050510 0%, #0f0c29 50%, #1a1a2e 100%);
-      min-height: 100vh;
-      color: white;
-      padding: 3rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-family:'Outfit',sans-serif;
+      background:linear-gradient(135deg,#050510 0%,#0f0c29 50%,#1a1a2e 100%);
+      min-height:100vh; color:white; padding:3rem 1rem;
+    }
+    .page-grid {
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:2rem;
+      max-width:1300px;
+      margin:0 auto;
+    }
+    @media(max-width:900px){ .page-grid{grid-template-columns:1fr;} }
+
+    /* ── Header ── */
+    .header{text-align:center;margin-bottom:2.5rem;grid-column:1/-1;}
+    h1{font-size:2.6rem;font-weight:700;
+       background:linear-gradient(90deg,var(--primary),var(--secondary));
+       -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+    .subtitle{color:#888;font-size:1.05rem;margin-top:.4rem;}
+
+    /* ── Glass Panel ── */
+    .glass-panel{
+      background:var(--glass-bg);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid var(--glass-border);
+      border-radius:28px;padding:2.5rem;
+      box-shadow:0 25px 50px rgba(0,0,0,0.3);
+    }
+    .section-title{
+      font-size:.9rem;text-transform:uppercase;letter-spacing:2px;
+      color:var(--primary);margin-bottom:1.8rem;
+      display:flex;align-items:center;gap:.8rem;
     }
 
-    .container {
-      width: 100%;
-      max-width: 850px;
-      z-index: 10;
+    /* ── Form ── */
+    .input-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+    .input-group{display:flex;flex-direction:column;gap:.6rem;}
+    .input-group.full{grid-column:1/-1;}
+    label{font-size:.82rem;color:#aaa;font-weight:500;}
+    input{
+      background:rgba(255,255,255,0.05);
+      border:1px solid var(--glass-border);
+      padding:1rem;border-radius:12px;color:white;
+      font-family:inherit;font-size:.95rem;transition:all .3s;
     }
+    input:focus{outline:none;border-color:var(--primary);background:rgba(255,255,255,0.08);}
 
-    .header {
-      text-align: center;
-      margin-bottom: 3rem;
+    /* ── Buttons ── */
+    .btn-row{display:flex;gap:1rem;margin-top:1.5rem;}
+    .btn{
+      flex:1;border:none;padding:1.1rem;border-radius:14px;
+      font-family:inherit;font-size:.95rem;font-weight:700;
+      cursor:pointer;transition:all .35s;
+      display:flex;align-items:center;justify-content:center;gap:.6rem;
     }
+    .btn-primary{background:linear-gradient(90deg,var(--primary),var(--secondary));color:#000;}
+    .btn-secondary{background:rgba(255,255,255,0.08);color:white;border:1px solid var(--glass-border);}
+    .btn:hover{transform:translateY(-2px);filter:brightness(1.1);}
 
-    h1 {
-      font-size: 2.8rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      background: linear-gradient(90deg, var(--primary), var(--secondary));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    /* ── Primary result ── */
+    .result-container{margin-top:1.8rem;border-radius:20px;padding:1.8rem;text-align:center;}
+    .theft {background:rgba(255,88,88,0.1);border:1px solid var(--danger);color:var(--danger);}
+    .normal{background:rgba(0,242,254,0.1);border:1px solid var(--success);color:var(--success);}
+    .probability-bar{width:100%;height:8px;background:rgba(255,255,255,0.1);
+                     border-radius:10px;margin:1.2rem 0;overflow:hidden;}
+    .progress{height:100%;transition:width 1s;}
+    .theft  .progress{background:var(--danger);}
+    .normal .progress{background:var(--success);}
+    .result-container h3{font-size:1.3rem;margin-bottom:.4rem;}
 
-    .subtitle {
-      color: #888;
-      font-size: 1.1rem;
+    /* ── Right panel — model comparison ── */
+    .comp-panel{display:flex;flex-direction:column;gap:0;}
+    .comp-item{
+      display:flex;align-items:center;gap:1rem;
+      padding:.9rem 1rem;border-bottom:1px solid rgba(255,255,255,0.07);
+      transition:background .2s;
     }
+    .comp-item:last-child{border-bottom:none;}
+    .comp-item:hover{background:rgba(255,255,255,0.04);}
+    .comp-name{flex:1;font-size:.95rem;font-weight:500;}
+    .comp-label{
+      font-size:.85rem;font-weight:700;min-width:70px;text-align:right;
+      padding:.25rem .6rem;border-radius:6px;
+    }
+    .label-theft {color:var(--danger); background:rgba(255,88,88,0.15);}
+    .label-normal{color:var(--success);background:rgba(0,242,254,0.1);}
+    .comp-bar-wrap{width:100px;background:rgba(255,255,255,0.08);
+                   border-radius:4px;height:8px;overflow:hidden;}
+    .comp-bar{height:100%;border-radius:4px;transition:width .8s ease;}
+    .comp-bar.theft {background:var(--danger);}
+    .comp-bar.normal{background:var(--success);}
+    .comp-pct{font-size:.8rem;color:#888;min-width:42px;text-align:right;}
 
-    .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-border);
-      border-radius: 32px;
-      padding: 3.5rem;
-      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
-    }
+    /* Spinner */
+    .spinner{display:none;justify-content:center;align-items:center;gap:.6rem;
+             color:#888;font-size:.9rem;margin-top:1rem;}
+    .spinner.active{display:flex;}
+    @keyframes spin{to{transform:rotate(360deg);}}
+    .spin-icon{animation:spin 1s linear infinite;}
 
-    .section-title {
-      font-size: 1rem;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      color: var(--primary);
-      margin-bottom: 2rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 2rem;
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.8rem;
-    }
-
-    label {
-      font-size: 0.85rem;
-      color: #aaa;
-      font-weight: 500;
-    }
-
-    input {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--glass-border);
-      padding: 1.2rem;
-      border-radius: 14px;
-      color: white;
-      font-family: inherit;
-      font-size: 1rem;
-      transition: all 0.3s;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: rgba(255, 255, 255, 0.08);
-    }
-
-    .detect-btn {
-      grid-column: 1 / -1;
-      background: linear-gradient(90deg, var(--primary), var(--secondary));
-      border: none;
-      padding: 1.5rem;
-      border-radius: 16px;
-      color: #000;
-      font-weight: 700;
-      font-size: 1.1rem;
-      cursor: pointer;
-      transition: all 0.4s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      text-decoration: none;
-    }
-
-    .detect-btn:hover {
-      transform: scale(1.02);
-      filter: brightness(1.1);
-    }
-
-    .result-container {
-      margin-top: 3rem;
-      border-radius: 24px;
-      padding: 2rem;
-      text-align: center;
-    }
-
-    .theft {
-      background: rgba(255, 88, 88, 0.1);
-      border: 1px solid var(--danger);
-      color: var(--danger);
-    }
-
-    .normal {
-      background: rgba(0, 242, 254, 0.1);
-      border: 1px solid var(--success);
-      color: var(--success);
-    }
-
-    .probability-bar {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      margin: 1.5rem 0;
-      overflow: hidden;
-    }
-
-    .progress {
-      height: 100%;
-      transition: width 1s;
-    }
-
-    .theft .progress {
-      background: var(--danger);
-    }
-
-    .normal .progress {
-      background: var(--success);
-    }
-
-    .back-home {
-      display: block;
-      text-align: center;
-      margin-top: 2rem;
-      color: #666;
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-
-    .back-home:hover {
-      color: var(--primary);
-    }
+    .back-home{display:block;text-align:center;margin-top:2rem;
+               color:#555;text-decoration:none;font-size:.88rem;}
+    .back-home:hover{color:var(--primary);}
+    .placeholder-text{color:#555;text-align:center;padding:2rem;font-size:.9rem;}
   </style>
 </head>
-
 <body>
-  <div class="container animate__animated animate__fadeIn">
-    <div class="header">
-      <h1>Inference Portal</h1>
-      <p class="subtitle">Submit telemetry for forensic auditing</p>
-    </div>
-    <div class="glass-panel">
-      <div class="section-title"><i class="fas fa-microchip"></i> Audit Input</div>
-      <form method="POST" action="/predict" class="grid">
-        <div class="input-group">
-          <label>Average Daily Consumption (kWh)</label>
-          <input type="number" step="0.01" name="mean" placeholder="e.g. 15.24" required />
-        </div>
-        <div class="input-group">
-          <label>Consumption Volatility (Std Dev)</label>
-          <input type="number" step="0.01" name="std" placeholder="e.g. 4.12" required />
-        </div>
-        <div class="input-group">
-          <label>Operational Minimum (kWh)</label>
-          <input type="number" step="0.01" name="min" placeholder="0.0" required />
-        </div>
-        <div class="input-group">
-          <label>Operational Maximum (kWh)</label>
-          <input type="number" step="0.01" name="max" placeholder="e.g. 45.8" required />
-        </div>
-        <div class="input-group" style="grid-column: 1 / -1;">
-          <label>Zero-Reading Occurrences</label>
-          <input type="number" step="1" name="zeros" placeholder="Count of zero-days" required />
-        </div>
-        <button type="submit" class="detect-btn"><i class="fas fa-shield-virus"></i> Audit Consumer Data</button>
-      </form>
-      {% if result %}
-      <div class="result-container {{ res_class }}">
-        <h3>{{ result }}</h3>
-        <div class="probability-bar">
-          <div class="progress" id="progressBar"></div>
-        </div>
-        <p>Reliability Index: <strong>{{ confidence }}%</strong></p>
-      </div>
-      <script>
-        // Use JS to set width to avoid IDE CSS validation errors with Jinja2 syntax
-        document.getElementById('progressBar').style.width = "{{ confidence or 0 }}%";
-      </script>
-      {% endif %}
-      {% if error %}
-      <div class="result-container theft">
-        <p><strong>Pipeline Error:</strong> {{ error }}</p>
-      </div>
-      {% endif %}
-    </div>
-    <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Return to Command Center</a>
-  </div>
-</body>
+  <div class="page-grid animate__animated animate__fadeIn">
 
+    <!-- ── Header ─────────────────────────────────────────────────── -->
+    <div class="header">
+      <h1>⚡ Inference Portal</h1>
+      <p class="subtitle">Submit consumer telemetry for AI-powered forensic auditing</p>
+    </div>
+
+    <!-- ── LEFT: Input Form + Primary Result ─────────────────────── -->
+    <div>
+      <div class="glass-panel">
+        <div class="section-title"><i class="fas fa-microchip"></i>Consumer Profile</div>
+        <form method="POST" action="/predict" id="predictForm" class="input-grid">
+          <div class="input-group">
+            <label>Average Daily Consumption (kWh)</label>
+            <input type="number" step="0.01" name="mean" id="mean"
+                   placeholder="e.g. 15.24"
+                   value="{{ form_values.mean if form_values else '' }}" required />
+          </div>
+          <div class="input-group">
+            <label>Consumption Volatility — Std Dev</label>
+            <input type="number" step="0.01" name="std" id="std"
+                   placeholder="e.g. 4.12"
+                   value="{{ form_values.std if form_values else '' }}" required />
+          </div>
+          <div class="input-group">
+            <label>Minimum Consumption (kWh)</label>
+            <input type="number" step="0.01" name="min" id="min"
+                   placeholder="e.g. 0.0"
+                   value="{{ form_values.min if form_values else '' }}" required />
+          </div>
+          <div class="input-group">
+            <label>Maximum Consumption (kWh)</label>
+            <input type="number" step="0.01" name="max" id="max"
+                   placeholder="e.g. 45.8"
+                   value="{{ form_values.max if form_values else '' }}" required />
+          </div>
+          <div class="input-group full">
+            <label>Zero-Reading Days (count)</label>
+            <input type="number" step="1" name="zeros" id="zeros"
+                   placeholder="Number of days with zero reading"
+                   value="{{ form_values.zeros if form_values else '' }}" required />
+          </div>
+
+          <div class="btn-row full">
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-shield-virus"></i> Predict (Primary Model)
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="compareAll()">
+              <i class="fas fa-chart-bar"></i> Compare All Models
+            </button>
+          </div>
+        </form>
+
+        <!-- Primary Result -->
+        {% if result %}
+        <div class="result-container {{ res_class }}">
+          <h3>{{ result }}</h3>
+          <div class="probability-bar">
+            <div class="progress" id="progressBar"></div>
+          </div>
+          <p>Confidence: <strong>{{ confidence }}%</strong></p>
+        </div>
+        <script>
+          document.getElementById('progressBar').style.width = "{{ confidence or 0 }}%";
+        </script>
+        {% endif %}
+
+        {% if error %}
+        <div class="result-container theft">
+          <p><strong>Error:</strong> {{ error }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <a href="/" class="back-home"><i class="fas fa-arrow-left"></i> Return to Command Center</a>
+    </div>
+
+    <!-- ── RIGHT: Model Comparison Results ───────────────────────── -->
+    <div>
+      <div class="glass-panel" style="height:100%;">
+        <div class="section-title"><i class="fas fa-robot"></i>Model Comparison Results</div>
+
+        <div id="compPanel" class="comp-panel">
+          {% if comp_data %}
+            {% for name, r in comp_data.items() %}
+            <div class="comp-item">
+              <span class="comp-name">{{ name }}</span>
+              <span class="comp-label {{ 'label-theft' if r.is_theft else 'label-normal' }}">
+                {{ '⚠ THEFT' if r.is_theft else '✅ Normal' }}
+              </span>
+              <div class="comp-bar-wrap">
+                <div class="comp-bar {{ 'theft' if r.is_theft else 'normal' }}"
+                     style="width:{{ r.pct }}%"></div>
+              </div>
+              <span class="comp-pct">{{ r.pct }}%</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="placeholder-text">
+              <i class="fas fa-info-circle"></i><br><br>
+              Enter consumer data and click<br>
+              <strong>"Compare All Models"</strong><br>
+              to see predictions from all 7 AI classifiers.
+            </p>
+          {% endif %}
+        </div>
+
+        <div class="spinner" id="spinner">
+          <i class="fas fa-sync-alt spin-icon"></i> Running all models…
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end page-grid -->
+
+  <script>
+    async function compareAll() {
+      const mean  = document.getElementById('mean').value;
+      const std   = document.getElementById('std').value;
+      const min_v = document.getElementById('min').value;
+      const max_v = document.getElementById('max').value;
+      const zeros = document.getElementById('zeros').value;
+
+      if (!mean || !std || !min_v || !max_v || !zeros) {
+        alert('Please fill in all five fields first.');
+        return;
+      }
+
+      // Show spinner, clear panel
+      document.getElementById('compPanel').innerHTML = '';
+      document.getElementById('spinner').classList.add('active');
+
+      try {
+        const resp = await fetch('/compare', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            mean:  parseFloat(mean),
+            std:   parseFloat(std),
+            max:   parseFloat(max_v),
+            min:   parseFloat(min_v),
+            zeros: parseInt(zeros) || 0
+          })
+        });
+        const data = await resp.json();
+
+        document.getElementById('spinner').classList.remove('active');
+
+        if (data.error) {
+          document.getElementById('compPanel').innerHTML =
+            `<p class="placeholder-text" style="color:#ff5858">${data.error}</p>`;
+          return;
+        }
+
+        let html = '';
+        for (const [name, r] of Object.entries(data)) {
+          const isTheft    = r.pred === 1;
+          const labelClass = isTheft ? 'label-theft' : 'label-normal';
+          const barClass   = isTheft ? 'theft'       : 'normal';
+          const labelTxt   = isTheft ? '⚠ THEFT'    : '✅ Normal';
+          html += `
+            <div class="comp-item">
+              <span class="comp-name">${name}</span>
+              <span class="comp-label ${labelClass}">${labelTxt}</span>
+              <div class="comp-bar-wrap">
+                <div class="comp-bar ${barClass}" style="width:${r.pct}%"></div>
+              </div>
+              <span class="comp-pct">${r.pct}%</span>
+            </div>`;
+        }
+        document.getElementById('compPanel').innerHTML = html;
+
+      } catch(e) {
+        document.getElementById('spinner').classList.remove('active');
+        document.getElementById('compPanel').innerHTML =
+          `<p class="placeholder-text" style="color:#ff5858">Network error: ${e.message}</p>`;
+      }
+    }
+  </script>
+</body>
 </html>
