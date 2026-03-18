@@ -187,12 +187,15 @@
         <div class="result-container {{ res_class }}">
           <h3>{{ result }}</h3>
           <div class="probability-bar">
-            <div class="progress" id="progressBar"></div>
+            <div class="progress" id="progressBar" data-width="{{ confidence or 0 }}%"></div>
           </div>
           <p>Confidence: <strong>{{ confidence }}%</strong></p>
         </div>
         <script>
-          document.getElementById('progressBar').style.width = "{{ confidence or 0 }}%";
+          const pBar = document.getElementById('progressBar');
+          if (pBar && pBar.dataset.width) {
+            pBar.style.width = pBar.dataset.width;
+          }
         </script>
         {% endif %}
 
@@ -279,7 +282,7 @@
 
         if (data.error) {
           document.getElementById('compPanel').innerHTML =
-            `<p class="placeholder-text" style="color:#ff5858">${data.error}</p>`;
+            '<p class="placeholder-text" style="color:#ff5858">' + data.error + '</p>';
           return;
         }
 
@@ -289,22 +292,22 @@
           const labelClass = isTheft ? 'label-theft' : 'label-normal';
           const barClass   = isTheft ? 'theft'       : 'normal';
           const labelTxt   = isTheft ? '⚠ THEFT'    : '✅ Normal';
-          html += `
-            <div class="comp-item">
-              <span class="comp-name">${name}</span>
-              <span class="comp-label ${labelClass}">${labelTxt}</span>
-              <div class="comp-bar-wrap">
-                <div class="comp-bar ${barClass}" style="width:${r.pct}%"></div>
-              </div>
-              <span class="comp-pct">${r.pct}%</span>
-            </div>`;
+          
+          html += '<div class="comp-item">' +
+                    '<span class="comp-name">' + name + '</span>' +
+                    '<span class="comp-label ' + labelClass + '">' + labelTxt + '</span>' +
+                    '<div class="comp-bar-wrap">' +
+                      '<div class="comp-bar ' + barClass + '" style="width:' + r.pct + '%"></div>' +
+                    '</div>' +
+                    '<span class="comp-pct">' + r.pct + '%</span>' +
+                  '</div>';
         }
         document.getElementById('compPanel').innerHTML = html;
 
       } catch(e) {
         document.getElementById('spinner').classList.remove('active');
         document.getElementById('compPanel').innerHTML =
-          `<p class="placeholder-text" style="color:#ff5858">Network error: ${e.message}</p>`;
+          '<p class="placeholder-text" style="color:#ff5858">Network error: ' + e.message + '</p>';
       }
     }
   </script>
