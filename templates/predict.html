@@ -192,10 +192,18 @@
           <p>Confidence: <strong>{{ confidence }}%</strong></p>
         </div>
         <script>
+          // Apply data-width to the primary progress bar
           const pBar = document.getElementById('progressBar');
           if (pBar && pBar.dataset.width) {
             pBar.style.width = pBar.dataset.width;
           }
+
+          // Apply data-width to all comparison bars (rendered on backend POST)
+          document.querySelectorAll('.comp-bar').forEach(function(bar) {
+            if (bar.dataset.width) {
+              bar.style.width = bar.dataset.width;
+            }
+          });
         </script>
         {% endif %}
 
@@ -224,7 +232,7 @@
               </span>
               <div class="comp-bar-wrap">
                 <div class="comp-bar {{ 'theft' if r.is_theft else 'normal' }}"
-                     style="width:{{ r.pct }}%"></div>
+                     data-width="{{ r.pct }}%"></div>
               </div>
               <span class="comp-pct">{{ r.pct }}%</span>
             </div>
