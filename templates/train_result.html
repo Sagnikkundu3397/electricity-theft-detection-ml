@@ -208,6 +208,33 @@
             <td>{{ "%.4f"|format(m['AUC-ROC']) }}</td>
           </tr>{% endfor %}</tbody>
       </table>
+      
+      <div class="section-title" style="margin-top: 4rem; margin-bottom: 2rem; color: var(--accent); font-size: 1.2rem; text-transform: uppercase; letter-spacing: 2px; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">
+        <i class="fas fa-chart-pie"></i> Evaluation Visualizations
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1rem; text-align: center;">
+          <h4 style="margin-bottom: 1rem; color: #ccc;">Comparative Performance</h4>
+          <img src="/reports/model_comparison.png" alt="Model Comparison" style="width: 100%; border-radius: 8px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1rem; text-align: center;">
+          <h4 style="margin-bottom: 1rem; color: #ccc;">ROC Curves</h4>
+          <img src="/reports/roc_comparison.png" alt="ROC Comparison" style="width: 100%; border-radius: 8px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1rem; text-align: center;">
+          <h4 style="margin-bottom: 1rem; color: #ccc;">Feature Importance</h4>
+          <img src="/reports/feature_importance.png" alt="Feature Importance" style="width: 100%; border-radius: 8px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+        </div>
+        
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 16px; padding: 1rem; text-align: center;">
+          <h4 style="margin-bottom: 1rem; color: #ccc;">Confusion Matrix (Best Model)</h4>
+          <img src="/reports/confusion_matrix.png" alt="Confusion Matrix" style="width: 100%; border-radius: 8px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));">
+        </div>
+      </div>
+
       <div class="btn-box">
         <a href="/predict" class="btn btn-primary">Go to Predictor</a>
         <a href="/" class="btn btn-outline">Back Home</a>

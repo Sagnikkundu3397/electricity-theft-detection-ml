@@ -3,7 +3,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from flask import Flask, request, render_template, jsonify
+from flask import Flask, request, render_template, jsonify, send_from_directory
 
 # Add the project root to sys.path
 project_root = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +15,11 @@ from src.pipeline.train_pipeline import TrainPipeline                   # noqa: 
 from src.logger import logger                                            # noqa: E402
 
 app = Flask(__name__)
+
+@app.route("/reports/<path:filename>")
+def serve_reports(filename):
+    return send_from_directory(os.path.join(project_root, "reports"), filename)
+
 
 
 # ── Lazy-load all comparison models once ────────────────────────────────────
