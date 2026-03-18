@@ -66,16 +66,16 @@ def _get_comparison_models():
     models = {
         'Logistic Regression': (LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42), True),
         'Decision Tree':       (DecisionTreeClassifier(max_depth=5, class_weight='balanced', random_state=42), True),
-        'Random Forest':       (RandomForestClassifier(n_estimators=100, class_weight='balanced', n_jobs=-1, random_state=42), True),
+        'Random Forest':       (RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42), True),
         'AdaBoost':            (AdaBoostClassifier(n_estimators=100, random_state=42), True),
         'Gradient Boosting':   (GradientBoostingClassifier(n_estimators=100, random_state=42), True),
-        'KNN':                 (KNeighborsClassifier(n_neighbors=5, n_jobs=-1), True),
+        'KNN':                 (KNeighborsClassifier(n_neighbors=5), True),
     }
 
     try:
         from xgboost import XGBClassifier
         models['XGBoost'] = (XGBClassifier(n_estimators=100, use_label_encoder=False,
-                                           eval_metric='logloss', random_state=42, n_jobs=-1), True)
+                                           eval_metric='logloss', random_state=42), True)
     except ImportError:
         pass
 
@@ -210,4 +210,4 @@ def compare_route():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)

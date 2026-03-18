@@ -56,7 +56,7 @@ class ModelTrainer:
                     max_iter=1000, random_state=42, class_weight='balanced'),
                 "Random Forest": RandomForestClassifier(
                     n_estimators=50, random_state=42,
-                    class_weight='balanced', n_jobs=-1),
+                    class_weight='balanced'),
                 "Decision Tree": DecisionTreeClassifier(
                     max_depth=5, random_state=42, class_weight='balanced'),
             }
@@ -64,7 +64,7 @@ class ModelTrainer:
             if XGBClassifier:
                 models["XGBoost"] = XGBClassifier(
                     n_estimators=50, use_label_encoder=False, 
-                    eval_metric='logloss', random_state=42, n_jobs=-1)
+                    eval_metric='logloss', random_state=42)
 
             logger.info(f"Evaluating models: {list(models.keys())}")
             report = evaluate_models(X_train, y_train, X_test, y_test, models)
