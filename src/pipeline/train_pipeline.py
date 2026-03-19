@@ -33,14 +33,14 @@ class TrainPipeline:
                 trainer.initiate_model_training(train_arr, test_arr)
 
             logger.info("========== Training Pipeline Completed =========")
-            
+
             # Save metrics to JSON for CI/CD validation
             import json
             metrics_path = os.path.join("models", "metrics.json")
-            
+
             # Filter only serializable (numeric) metrics
             serializable_metrics = {k: v for k, v in best_metrics.items() if isinstance(v, (int, float, str))}
-            
+
             with open(metrics_path, "w") as f:
                 json.dump({"best_model": best_name, "metrics": serializable_metrics}, f, indent=4)
             logger.info(f"Metrics saved to {metrics_path}")

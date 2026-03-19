@@ -5,11 +5,8 @@ import pandas as pd
 from dataclasses import dataclass
 
 from sklearn.linear_model import LogisticRegression
-from sklearn.ensemble import (RandomForestClassifier,
-                              GradientBoostingClassifier,
-                              AdaBoostClassifier)
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.tree import DecisionTreeClassifier
-from sklearn.neighbors import KNeighborsClassifier
 
 from src.logger import logger
 from src.exception import CustomException
@@ -63,7 +60,7 @@ class ModelTrainer:
 
             if XGBClassifier:
                 models["XGBoost"] = XGBClassifier(
-                    n_estimators=50, use_label_encoder=False, 
+                    n_estimators=50, use_label_encoder=False,
                     eval_metric='logloss', random_state=42)
 
             logger.info(f"Evaluating models: {list(models.keys())}")
@@ -93,13 +90,13 @@ class ModelTrainer:
         """
         try:
             import matplotlib
-            matplotlib.use('Agg') # Use non-interactive backend
+            matplotlib.use('Agg')  # Use non-interactive backend
             import matplotlib.pyplot as plt
             import seaborn as sns
-            
+
             reports_dir = "reports"
             os.makedirs(reports_dir, exist_ok=True)
-            
+
             # --- 1. Feature Importance Plot (XGBoost / Ensemble fallback) ---
             try:
                 importance_model = best_model
@@ -109,10 +106,10 @@ class ModelTrainer:
                         if name in report:
                             # Re-fit or use the model from trainer if we had saved them
                             # Since we don't save all fitted models in memory, we might need a different approach
-                            # but we know they were fitted in evaluate_models. 
+                            # but we know they were fitted in evaluate_models.
                             # Actually, evaluate_models doesn't return the fitted objects.
                             pass
-                
+
                 # If best_model has it, use it. If not, try to get it from others or use coefficients for IR
                 if hasattr(best_model, "feature_importances_"):
                     importances = best_model.feature_importances_
@@ -122,7 +119,7 @@ class ModelTrainer:
                     title = f"Feature Importance (Coefficients): {best_name} Model"
                 else:
                     importances = None
-                
+
                 if importances is not None:
                     feature_names = ["mean", "std", "min", "max", "zeros"]
                     imp_df = pd.DataFrame({
@@ -131,11 +128,13 @@ class ModelTrainer:
                     }).sort_values(by="Importance", ascending=False)
 
                     plt.figure(figsize=(10, 6))
-                    sns.barplot(data=imp_df, x="Importance", y="Feature", hue="Feature", palette="magma", legend=False)
+                    sns.barplot(data=imp_df, x="Importance", y="Feature",
+                                hue="Feature", palette="magma", legend=False)
                     plt.title(title, fontsize=14)
                     plt.xlabel("Absolute Score")
                     plt.grid(axis='x', linestyle='--', alpha=0.6)
-                    plt.savefig(os.path.join(reports_dir, "feature_importance.png"), dpi=300, bbox_inches='tight')
+                    plt.savefig(os.path.join(reports_dir, "feature_importance.png"),
+                                dpi=300, bbox_inches='tight')
                     plt.close()
                     logger.info("Feature Importance plot saved.")
             except Exception as e:
@@ -146,8 +145,9 @@ class ModelTrainer:
             for name, metrics in report.items():
                 roc_data = metrics.get("roc_data")
                 if roc_data:
-                    plt.plot(roc_data["fpr"], roc_data["tpr"], label=f"{name} (AUC = {roc_data['auc']:.2f})")
-            
+                    plt.plot(roc_data["fpr"], roc_data["tpr"],
+                             label=f"{name} (AUC = {roc_data['auc']:.2f})")
+
             plt.plot([0, 1], [0, 1], 'k--', alpha=0.5)
             plt.xlim([0.0, 1.0])
             plt.ylim([0.0, 1.05])
@@ -163,7 +163,7 @@ class ModelTrainer:
             # --- 3. Confusion Matrix for the Best Model ---
             cm = report[best_name]["confusion_matrix"]
             plt.figure(figsize=(8, 6))
-            sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', 
+            sns.heatmap(cm, annot=True, fmt='d', cmap='Blues',
                         xticklabels=['Normal', 'Theft'], yticklabels=['Normal', 'Theft'])
             plt.title(f"Confusion Matrix: Best Selected Model ({best_name})", fontsize=14)
             plt.ylabel('Ground Truth')
@@ -178,7 +178,7 @@ class ModelTrainer:
             for name, metrics in report.items():
                 for m in comparison_metrics:
                     df_comp.append({"Model": name, "Metric": m, "Score": metrics[m]})
-            
+
             df_comp = pd.DataFrame(df_comp)
             plt.figure(figsize=(12, 7))
             sns.barplot(data=df_comp, x="Metric", y="Score", hue="Model", palette="coolwarm")

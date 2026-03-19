@@ -1,0 +1,14 @@
+{
+  "include": ["."],
+  "extraPaths": ["."],
+  "pythonPath": "C:\\Users\\KIIT0001\\anaconda3\\python.exe",
+  "typeCheckingMode": "off",
+  "reportMissingImports": "none",
+  "reportMissingModuleSource": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportGeneralTypeIssues": "none",
+  "reportOperatorIssue": "none",
+  "reportOptionalCall": "none",
+  "reportUndefinedVariable": "none",
+  "reportIndexIssue": "none"
+}

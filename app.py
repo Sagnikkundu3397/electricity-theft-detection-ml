@@ -1,30 +1,31 @@
 import os
 import sys
-import numpy as np
-import pandas as pd
+import numpy as np  # type: ignore[import]
+import pandas as pd  # type: ignore[import]
 
-from flask import Flask, request, render_template, jsonify, send_from_directory
+from flask import Flask, request, render_template, jsonify, send_from_directory  # type: ignore[import]
 
 # Add the project root to sys.path
 project_root = os.path.dirname(os.path.abspath(__file__))
 if project_root not in sys.path:
     sys.path.append(project_root)
 
-from src.pipeline.predict_pipeline import PredictPipeline, CustomData  # noqa: E402
-from src.pipeline.train_pipeline import TrainPipeline                   # noqa: E402
-from src.logger import logger                                            # noqa: E402
+from src.pipeline.predict_pipeline import PredictPipeline, CustomData  # type: ignore[import]  # noqa: E402
+from src.pipeline.train_pipeline import TrainPipeline                   # type: ignore[import]  # noqa: E402
+from src.logger import logger                                            # type: ignore[import]  # noqa: E402
 
 app = Flask(__name__)
+
 
 @app.route("/reports/<path:filename>")
 def serve_reports(filename):
     return send_from_directory(os.path.join(project_root, "reports"), filename)
 
 
-
 # ── Lazy-load all comparison models once ────────────────────────────────────
 _comp_models = None
 _comp_scaler = None
+
 
 def _get_comparison_models():
     """Train all 7 models on raw data for the /compare endpoint (lazy, cached)."""
@@ -33,14 +34,13 @@ def _get_comparison_models():
     if _comp_models is not None:
         return _comp_models, _comp_scaler
 
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.tree import DecisionTreeClassifier
-    from sklearn.ensemble import (RandomForestClassifier,
-                                  GradientBoostingClassifier,
-                                  AdaBoostClassifier)
-    from sklearn.neighbors import KNeighborsClassifier
-    from sklearn.preprocessing import StandardScaler
-    from sklearn.model_selection import train_test_split
+    from sklearn.linear_model import LogisticRegression  # type: ignore[import]
+    from sklearn.tree import DecisionTreeClassifier  # type: ignore[import]
+    from sklearn.ensemble import (  # type: ignore[import]
+        RandomForestClassifier, GradientBoostingClassifier, AdaBoostClassifier)
+    from sklearn.neighbors import KNeighborsClassifier  # type: ignore[import]
+    from sklearn.preprocessing import StandardScaler  # type: ignore[import]
+    from sklearn.model_selection import train_test_split  # type: ignore[import]
 
     DATA_PATH = os.path.join(project_root, 'data', 'raw', 'electricity_theft_data.csv')
     df = pd.read_csv(DATA_PATH)
@@ -64,23 +64,26 @@ def _get_comparison_models():
     X_tr_s = scaler.fit_transform(X_train)
 
     models = {
-        'Logistic Regression': (LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42), True),
-        'Decision Tree':       (DecisionTreeClassifier(max_depth=5, class_weight='balanced', random_state=42), True),
-        'Random Forest':       (RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42), True),
-        'AdaBoost':            (AdaBoostClassifier(n_estimators=100, random_state=42), True),
-        'Gradient Boosting':   (GradientBoostingClassifier(n_estimators=100, random_state=42), True),
-        'KNN':                 (KNeighborsClassifier(n_neighbors=5), True),
+        'Logistic Regression': (
+            LogisticRegression(max_iter=1000, class_weight='balanced', random_state=42), True),
+        'Decision Tree': (
+            DecisionTreeClassifier(max_depth=5, class_weight='balanced', random_state=42), True),
+        'Random Forest': (
+            RandomForestClassifier(n_estimators=100, class_weight='balanced', random_state=42), True),
+        'AdaBoost':      (AdaBoostClassifier(n_estimators=100, random_state=42), True),
+        'Gradient Boosting': (GradientBoostingClassifier(n_estimators=100, random_state=42), True),
+        'KNN':           (KNeighborsClassifier(n_neighbors=5), True),
     }
 
     try:
-        from xgboost import XGBClassifier
-        models['XGBoost'] = (XGBClassifier(n_estimators=100, use_label_encoder=False,
+        from xgboost import XGBClassifier  # type: ignore[import]
+        models['XGBoost'] = (XGBClassifier(n_estimators=100,
                                            eval_metric='logloss', random_state=42), True)
     except ImportError:
         pass
 
     try:
-        from catboost import CatBoostClassifier
+        from catboost import CatBoostClassifier  # type: ignore[import]
         models['CatBoost'] = (CatBoostClassifier(iterations=200, depth=6, verbose=0, random_seed=42), False)
     except ImportError:
         pass
@@ -125,25 +128,25 @@ def predict_route():
         return render_template("predict.html")
 
     try:
-        mean   = request.form.get("mean")
-        std    = request.form.get("std")
-        min_v  = request.form.get("min")
-        max_v  = request.form.get("max")
-        zeros  = request.form.get("zeros")
+        mean = request.form.get("mean")
+        std = request.form.get("std")
+        min_v = request.form.get("min")
+        max_v = request.form.get("max")
+        zeros = request.form.get("zeros")
 
         if not all([mean, std, min_v, max_v, zeros]):
             return render_template("predict.html", error="All fields are required.")
 
         data = CustomData(
             mean=float(mean), std=float(std),
-            min=float(min_v),  max=float(max_v),
+            min=float(min_v), max=float(max_v),
             zeros=int(zeros)
         )
         df_in = data.get_data_as_dataframe()
         pipeline = PredictPipeline()
         prediction, probability = pipeline.predict(df_in)
 
-        res_class  = "theft" if prediction[0] == 1 else "normal"
+        res_class = "theft" if prediction[0] == 1 else "normal"
         result_txt = ("⚠️ ELECTRICITY THEFT DETECTED"
                       if prediction[0] == 1 else "✅ NORMAL CONSUMER")
         confidence = round(probability[0] * 100, 2)
@@ -156,13 +159,13 @@ def predict_route():
             vec_s = comp_scaler.transform(vec)
             for name, entry in comp_models.items():
                 mdl = entry['model']
-                v   = vec_s if entry['scaled'] else vec
-                p   = int(mdl.predict(v)[0])
-                pr  = float(mdl.predict_proba(v)[0][1])
+                v = vec_s if entry['scaled'] else vec
+                p = int(mdl.predict(v)[0])
+                pr = float(mdl.predict_proba(v)[0][1])
                 comp_data[name] = {
-                    'label':  'THEFT' if p == 1 else 'Normal',
+                    'label':    'THEFT' if p == 1 else 'Normal',
                     'is_theft': p == 1,
-                    'pct':    round(pr * 100, 1),
+                    'pct':      round(pr * 100, 1),
                 }
         except Exception as ce:
             logger.warning(f"Comparison models failed: {ce}")
@@ -186,22 +189,22 @@ def compare_route():
     """JSON endpoint — returns all model predictions for AJAX calls."""
     try:
         data = request.get_json()
-        mean  = float(data['mean'])
-        std   = float(data['std'])
+        mean = float(data['mean'])
+        std = float(data['std'])
         max_v = float(data['max'])
         min_v = float(data['min'])
         zeros = int(data.get('zeros', 0))
 
         comp_models, comp_scaler = _get_comparison_models()
-        vec   = np.array([[mean, std, max_v, min_v, zeros]])
+        vec = np.array([[mean, std, max_v, min_v, zeros]])
         vec_s = comp_scaler.transform(vec)
 
         results = {}
         for name, entry in comp_models.items():
             mdl = entry['model']
-            v   = vec_s if entry['scaled'] else vec
-            p   = int(mdl.predict(v)[0])
-            pr  = float(mdl.predict_proba(v)[0][1])
+            v = vec_s if entry['scaled'] else vec
+            p = int(mdl.predict(v)[0])
+            pr = float(mdl.predict_proba(v)[0][1])
             results[name] = {'pred': p, 'pct': round(pr * 100, 1)}
 
         return jsonify(results)
